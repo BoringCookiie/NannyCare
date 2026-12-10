@@ -1,0 +1,41 @@
+# Configuration versionnee du Pole 3 Respiration v1 (estimateur spectral fige `old_band_fb_smooth3`)
+# Seuils calibres par validation croisee interne (leave-one-group-out) sur les 6 groupes disponibles
+# (374 videos locales AIR-125 + AIR-400, 2 568 fenetres valides de 30 s, pas 5 s, 4 Hz).
+#
+# AVERTISSEMENT PROTOCOLE :
+# Seuils calibres sur toutes les donnees disponibles ; l'estimation independante reste celle du
+# LOGO imbrique (Delta-MAE = -0,445 resp/min sur 6 folds ; -0,935 resp/min sur 5 folds hors GRP_S013_JUN).
+# Signal secondaire, 30 s d'historique requis, ne declenche pas d'alerte seul.
+
+backend: "spectral_old_band"
+variant_name: "old_band_fb_smooth3"
+
+# ROI par defaut : zone centrale 50 % (identique a l'evaluation LOGO).
+# La variante ROI corps issue de la pose est une option explicite NON VALIDEE en LOGO.
+roi_mode_default: "central_50pct"
+roi_frac: 0.5
+pose_roi_status: "option explicite non validee en LOGO"
+
+# Parametres flux optique & bande spectrale (normalisation 1:1 avec scripts/run_resp_rate_day1.py et spectral_v2)
+flow_size: [112, 112]
+target_fps: 4.0
+window_sec: 30.0
+stride_sec: 5.0
+band_hz: [0.25, 0.75]
+conf_half_bw_hz: 0.05
+smooth_window: 3
+
+# Seuils calibres par CV interne sur les 6 groupes (grille conf_thr x motion_q identique a spectral_v2)
+conf_threshold: 0.60
+motion_quantile_selected: 0.95
+oob_energy_max: 0.030060
+
+# Mediane des 2 568 fenetres de reference valides sur les 6 groupes (remplace l'ancien 22,5 fixe)
+fallback_median_bpm: 22.5953
+
+calibration_metadata:
+  source_dataset: "AIR-125 + AIR-400 (374 videos locales, 6 groupes LOGO, 2 568 fenetres valides)"
+  method: "leave-one-group-out interne sur les 6 groupes ensemble (grille conf_thr=[0..0.60], mot_q=[1.0,0.95,0.90,0.80,0.70])"
+  inner_cv_mae_bpm: 2.7946
+  oob_energy_units: "px^2 sur grille 112x112 plein cadre, moyenne ROI centrale 50 %, fenetre Hanning, nfft=4096, normalise par sum(win^2)*n"
+  independent_evaluation_note: "seuils calibres sur toutes les donnees disponibles ; l'estimation independante reste celle du LOGO imbrique (Delta-MAE -0,445 / -0,935)"

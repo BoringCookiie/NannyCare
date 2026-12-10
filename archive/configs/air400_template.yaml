@@ -1,0 +1,52 @@
+# Gabarit pour le VRAI dataset AIR-400. Tout ce qui est marque TBD_AIR400
+# est inconnu a ce jour et doit etre renseigne a reception (ne pas inventer).
+seed: 42
+
+paths:
+  raw_dir: data/air400          # TBD_AIR400 : emplacement reel
+  processed_dir: data/processed_air400
+  artifacts_dir: artifacts_air400
+  reports_dir: reports_air400
+  contract: configs/interface_contract_v0.yaml
+
+dataset:
+  name: AIR-400
+  layout:                       # TBD_AIR400 : arborescence et noms de fichiers reels
+    subject_glob: "TBD_AIR400"
+    recording_glob: "TBD_AIR400"
+    files: {rgb: "TBD_AIR400", ir: "TBD_AIR400", hdf5: "TBD_AIR400", mask: null, annotations: null}
+  hdf5:
+    signal_key: "TBD_AIR400"
+    timestamps_key: null        # TBD_AIR400
+    sampling_rate_attr: null    # TBD_AIR400
+    default_fs_hz: null         # TBD_AIR400 : frequence d'echantillonnage du signal resp.
+  annotations:                  # TBD_AIR400 : definition des etiquettes de mouvement anormal
+    segments_key: "TBD_AIR400"
+    start_key: start_sec
+    end_key: end_sec
+  mask:
+    format: npy
+    mode: multiply
+    crop_margin_px: 4
+  alignment:
+    video_offset_sec: 0.0       # TBD_AIR400 : decalage video/signal eventuel
+    resp_offset_sec: 0.0
+    resp_bandpass_hz: [0.15, 1.8]
+
+dummy: {}                       # non utilise
+
+cleaning: {max_nan_ratio: 0.10, min_signal_std: 1.0e-6}
+preprocessing: {resp_bpm_range: [12, 90], activity_rel_threshold: 0.25, motion_descriptor_size: 64}
+splits: {train: 12, val: 3, test: 3, ratios: null}   # 18 sujets
+
+model: {hidden_size: 128, num_layers: 1, dropout: 0.1, bidirectional: false, pretrained: true, freeze_backbone: false}
+training:
+  device: auto
+  epochs: 30
+  batch_size: 16
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  grad_clip: 1.0
+  num_workers: 0
+  loss_weights: {motion: 1.0, dynamics: 1.0, rate: 1.0, activity: 1.0, wave: 1.0}
+evaluation: {motion_threshold: 0.5, latency: {warmup: 5, runs: 50}}

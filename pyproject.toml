@@ -1,0 +1,10 @@
+[project]
+name = "nannycare-pole3"
+version = "0.1.0"
+description = "NANNYCARE - Pole 3 : dynamique temporelle et respiration sans contact (MobileNetV3-Small + GRU)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"

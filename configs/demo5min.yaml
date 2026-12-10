@@ -1,0 +1,143 @@
+# Configuration du scenario de demonstration 5 minutes (Phase 3)
+# Tous les horodatages sont modifiables ici. Aucune injection ne chevauche une coupure AIR (60, 120, 180, 240 s).
+# Aucun modele, seuil ou regle d'alerte n'est modifie.
+
+seed: 42
+total_duration_sec: 300.0
+export_fps: 15.0
+export_width: 1280
+export_height: 720
+overlay_hz: 5.0
+record_hz: 1.0
+resp_window_sec: 30.0
+resp_stride_sec: 5.0
+
+source_sequence:
+  subject_folder: "data/air_raw/AIR_125/S01"
+  modality: "RGB"
+  clips:
+    - id: "clip_001"
+      video: "data/air_raw/AIR_125/S01/001.mp4"
+      hdf5: "data/air_raw/AIR_125/S01/001.hdf5"
+      cleaned_npz: "data/processed_air/cleaned_hdf5/AIR125_S01_001.npz"
+      start_sec: 0.0
+      duration_sec: 60.0
+    - id: "clip_002"
+      video: "data/air_raw/AIR_125/S01/002.mp4"
+      hdf5: "data/air_raw/AIR_125/S01/002.hdf5"
+      cleaned_npz: "data/processed_air/cleaned_hdf5/AIR125_S01_002.npz"
+      start_sec: 60.0
+      duration_sec: 60.0
+    - id: "clip_003"
+      video: "data/air_raw/AIR_125/S01/003.mp4"
+      hdf5: "data/air_raw/AIR_125/S01/003.hdf5"
+      cleaned_npz: "data/processed_air/cleaned_hdf5/AIR125_S01_003.npz"
+      start_sec: 120.0
+      duration_sec: 60.0
+    - id: "clip_004"
+      video: "data/air_raw/AIR_125/S01/004.mp4"
+      hdf5: "data/air_raw/AIR_125/S01/004.hdf5"
+      cleaned_npz: "data/processed_air/cleaned_hdf5/AIR125_S01_004.npz"
+      start_sec: 180.0
+      duration_sec: 60.0
+    - id: "clip_005"
+      video: "data/air_raw/AIR_125/S01/005.mp4"
+      hdf5: "data/air_raw/AIR_125/S01/005.hdf5"
+      cleaned_npz: "data/processed_air/cleaned_hdf5/AIR125_S01_005.npz"
+      start_sec: 240.0
+      duration_sec: 60.0
+
+cuts_sec: [60.0, 120.0, 180.0, 240.0]
+
+# Chapitres & injections (decalage +2 s apres les coupures 120, 180, 240 s pour ne jamais chevaucher une coupure AIR)
+chapters:
+  - id: "ch1_reel_initial"
+    label: "1. Séquence réelle AIR-125 RGB"
+    start_sec: 0.0
+    end_sec: 122.0
+    simule: false
+    kind: "real"
+    description: "Vidéo réelle RGB AIR_125/S01 (clips 001–002 + début 003), sans modification ; coupures marquées à 60 s et 120 s."
+
+  - id: "ch2_visage_couvert"
+    label: "2. Injection — Visage couvert"
+    start_sec: 122.0
+    end_sec: 162.0
+    simule: true
+    kind: "covered_face_patch"
+    cause: "visage_couvert"
+    expected_levels: ["URGENT"]
+    patch_style: "dark_cloth"
+    description: "Patch opaque synthétique nez+bouche placé d'après la boîte tête de la pose avant inférence (résultat circulaire avec la calibration)."
+
+  - id: "ch3_retour_reel"
+    label: "3. Retour au flux réel"
+    start_sec: 162.0
+    end_sec: 182.0
+    simule: false
+    kind: "real"
+    description: "Fin du clip 003, coupure marquée à 180 s, début du clip 004."
+
+  - id: "ch4_ventre_simule"
+    label: "4. Injection — Position ventre"
+    start_sec: 182.0
+    end_sec: 222.0
+    simule: true
+    kind: "prone_syrip_image"
+    cause: "posture_ventre"
+    expected_levels: ["ATTENTION", "URGENT"]
+    image_path: "data/syrip/SyRIP_Posture/SyRIP_Posture/images/validate100/test82.jpg"
+    noise_sigma: 2.0
+    description: "Image SyRIP validate100 (Prone, test82.jpg) maintenue avec bruit léger (démontre l'intégration, pas la qualité réelle)."
+
+  - id: "ch5_retour_reel"
+    label: "5. Retour au flux réel"
+    start_sec: 222.0
+    end_sec: 242.0
+    simule: false
+    kind: "real"
+    description: "Fin du clip 004, coupure marquée à 240 s, début du clip 005."
+
+  - id: "ch6_images_gelees"
+    label: "6. Injection — Images gelées (respiration non estimée)"
+    start_sec: 242.0
+    end_sec: 272.0
+    simule: true
+    kind: "frozen_frames"
+    cause: null
+    expected_levels: []
+    description: "Frames figées (flux optique nul) pour montrer qu'une respiration non estimée ne déclenche jamais d'alerte seule."
+
+  - id: "ch7_fin_reelle"
+    label: "7. Fin de séquence réelle"
+    start_sec: 272.0
+    end_sec: 300.0
+    simule: false
+    kind: "real"
+    description: "Retour au flux réel AIR_125/S01/005 jusqu'à 5:00."
+
+# Extrait de 20 s pour la porte d'arret Phase 4 (inclut une coupure reelle a 120 s + debut de l'injection visage couvert a 122 s)
+preview_20s:
+  start_sec: 110.0
+  end_sec: 130.0
+
+# Seuils d'affichage figes AVANT le diagnostic du squelette (Etapes 1-2 ; journal et alerts_v0 inchanges)
+display:
+  min_keypoint_score_reliable: 0.30
+  max_interp_jump_frac_w: 0.15
+  cut_guard_sec: 1.5
+  interp_drift_alert_frac_w: 0.03
+  reliable_points_only_default: true
+
+# Protocole de decision ROI berceau fixe (Etape 3 — fige AVANT tout rendu ROI et avant inspection)
+roi_berceau_protocol:
+  blind_ab_seed: 42
+  instants_sec: [5, 15, 25, 35, 45, 55, 65, 75, 85, 95, 105, 115, 125, 135, 145, 155, 165, 175, 185, 195, 205, 215, 225, 235, 245, 255, 265, 275, 285, 295]
+  min_plausible_gain_pct_pts: 20.0
+  require_mean_pts_ge_030_increase: true
+  formula: "(plausible_oui_plus_partiel_pct(ROI) - plausible_oui_plus_partiel_pct(full) >= 20.0) AND (mean_pts_ge_0_30(ROI) > mean_pts_ge_0_30(full))"
+  default_variant: "full"
+  default_decision_status: "en_attente_revue_humaine_ab"
+
+# Boites de berceau tracees manuellement en pixels 1280x720 par scripts/pick_crib_box.py (camera fixe, frames reelles AIR uniquement)
+roi_berceau: {}

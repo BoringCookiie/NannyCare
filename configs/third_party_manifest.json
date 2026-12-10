@@ -1,0 +1,174 @@
+{
+  "genere_utc": "2026-12-04T23:10:42+00:00",
+  "poids": [
+    {
+      "id": "deepphys_air400",
+      "nom": "DeepPhys_Deep_Body_best.pth (AIR-400)",
+      "chemin": "third_party/air-400/checkpoints/DeepPhys_Deep_Body_best.pth",
+      "url": "https://coe.northeastern.edu/Research/AClab/AIR-400/Model%20Checkpoints/DeepPhys_Deep_Body_best.pth",
+      "date_utc": "2026-11-27T14:00:40+00:00",
+      "taille_octets": 16394639,
+      "sha256": "66e21247cce4f71056e500b9d67b1f1053f8df3c351abf75823f31d9294da4f8",
+      "licence_code": "MIT (LICENSE du depot, © 2025 snowclipsed)",
+      "licence_poids": "Licence non clarifiee (non precisee sur la page des checkpoints ; code sous MIT)",
+      "remarque": "Poids des auteurs, non evalue de facon independante (pli de validation croisee non documente)",
+      "present": true
+    },
+    {
+      "id": "yolov8m",
+      "nom": "yolov8m.pt (detecteur de corps)",
+      "chemin": "third_party/air-400/roi_detectors/yolov8m.pt",
+      "url": "https://coe.northeastern.edu/Research/AClab/AIR-400/ROI%20Detectors/yolov8m.pt",
+      "date_utc": "2026-11-27T14:00:46+00:00",
+      "taille_octets": 52136884,
+      "sha256": "5d4a90cdc7a21786cc59cd19778e9eafff836df9e2da32524737c7ee6efe4fe5",
+      "licence_code": "AGPL-3.0 (Ultralytics)",
+      "licence_poids": "AGPL-3.0 (poids Ultralytics heberges par les auteurs d'AIR-400)",
+      "remarque": "Non charge par defaut en v1 ; a signaler a l'encadrant (AGPL-3.0)",
+      "present": true
+    },
+    {
+      "id": "yolov8n_face",
+      "nom": "yolov8n-face.pt (detecteur de visage)",
+      "chemin": "third_party/air-400/roi_detectors/yolov8n-face.pt",
+      "url": "https://coe.northeastern.edu/Research/AClab/AIR-400/ROI%20Detectors/yolov8n-face.pt",
+      "date_utc": "2026-11-27T14:00:48+00:00",
+      "taille_octets": 6389512,
+      "sha256": "d545bf1add5aa736a4febac4f4f9245a6d596cd0fe70d5d57989fe0cb9e626ca",
+      "licence_code": "Licence non clarifiee",
+      "licence_poids": "Licence non clarifiee (origine non documentee dans le README d'AIR-400)",
+      "remarque": "Non charge par defaut en v1 ; ne pas utiliser sans clarification de la licence",
+      "present": true
+    },
+    {
+      "id": "posture_2d",
+      "nom": "kpts_ckpt.pth (posture 2D, 4 classes)",
+      "chemin": "third_party/Infant-Posture-Estimation/ckpts/2D_pose_based_model/kpts_ckpt.pth",
+      "url": "https://github.com/ostadabbas/Infant-Posture-Estimation/blob/1bd704333a4a0b2f10dd1eec10658a69778d7d8e/ckpts/2D_pose_based_model/kpts_ckpt.pth",
+      "date_utc": "2026-12-03T22:58:47+00:00",
+      "taille_octets": 61758,
+      "sha256": "91420b810b9e40ab4bcb596e0fc1ab8f0e23dfc7c39880823a62c4fead19a048",
+      "licence_code": "Licence non clarifiee (aucun fichier LICENSE ; README : « non-commercial only »)",
+      "licence_poids": "Licence non clarifiee (aucun fichier de licence pour les poids ; README depot : « non-commercial only »)",
+      "remarque": "Classes : Supine, Prone, Sitting, Standing (pas de classe « cote ») ; checkpoint contient epoch=399, acc=87.0",
+      "present": true
+    },
+    {
+      "id": "posture_3d",
+      "nom": "kpts_ckpt.pth (posture 3D, 4 classes)",
+      "chemin": "third_party/Infant-Posture-Estimation/ckpts/3D_pose_based_model/kpts_ckpt.pth",
+      "url": "https://github.com/ostadabbas/Infant-Posture-Estimation/blob/1bd704333a4a0b2f10dd1eec10658a69778d7d8e/ckpts/3D_pose_based_model/kpts_ckpt.pth",
+      "date_utc": "2026-12-03T22:58:47+00:00",
+      "taille_octets": 67902,
+      "sha256": "f4cfd0842567e7b7267376ca041ad4e93f02038ddb3c7aa0fe2b516f4fa68100",
+      "licence_code": "Licence non clarifiee (aucun fichier LICENSE ; README : « non-commercial only »)",
+      "licence_poids": "Licence non clarifiee (aucun fichier de licence pour les poids ; README depot : « non-commercial only »)",
+      "remarque": "Necessite des poses 3D (HW-HuP) : hors perimetre v1",
+      "present": true
+    },
+    {
+      "id": "yolo11n_pose",
+      "nom": "yolo11n-pose.pt (YOLO11n-Pose COCO, comparaison)",
+      "chemin": "third_party/weights/yolo11n-pose.pt",
+      "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11n-pose.pt",
+      "date_utc": "2026-12-03T23:15:26+00:00",
+      "taille_octets": 6255593,
+      "sha256": "869e83fcdffdc7371fa4e34cd8e51c838cc729571d1635e5141e3075e9319dc0",
+      "licence_code": "AGPL-3.0 (Ultralytics)",
+      "licence_poids": "AGPL-3.0 (Ultralytics)",
+      "remarque": "Alternative de repli COCO, utilisee uniquement en comparaison (etape 1)",
+      "present": true
+    },
+    {
+      "id": "fidip_hrnet",
+      "nom": "hrnet_fidip.pth (FiDIP, HRNet-W48)",
+      "chemin": "third_party/weights/hrnet_fidip.pth",
+      "url": "https://drive.google.com/uc?id=19tBMoVS8wTza7VqVfPc6KBQ_POPAEIqb",
+      "date_utc": "2022-01-13T22:25:25+00:00",
+      "taille_octets": 255354649,
+      "sha256": "bfbf9df225674614652d5dbdd066daf71c9b9d7f3c31976b7ed33bb96af55d07",
+      "licence_code": "Licence non clarifiee (aucun fichier LICENSE ; README : « non-commercial only »)",
+      "licence_poids": "Licence non clarifiee (aucun fichier de licence pour les poids ; README depot : « non-commercial only »)",
+      "remarque": "Dossier officiel : https://drive.google.com/drive/folders/108P-1SnTqaj3xNtjYZ1o7T8z6UvUYuiC",
+      "present": true
+    },
+    {
+      "id": "fidip_mobile",
+      "nom": "mobile_fidip.pth (FiDIP, Pose-MobileNet)",
+      "chemin": "third_party/weights/mobile_fidip.pth",
+      "url": "https://drive.google.com/uc?id=1aHaBwO3XBYtFXI7cDMRIzMWRffIJzrQU",
+      "date_utc": "2022-01-13T22:29:02+00:00",
+      "taille_octets": 16671259,
+      "sha256": "bd0b7548b1f1158f0a8a97d022305547343c835e7d4027727a978d2d7a4cbca1",
+      "licence_code": "Licence non clarifiee (aucun fichier LICENSE ; README : « non-commercial only »)",
+      "licence_poids": "Licence non clarifiee (aucun fichier de licence pour les poids ; README depot : « non-commercial only »)",
+      "remarque": "Dossier officiel : https://drive.google.com/drive/folders/108P-1SnTqaj3xNtjYZ1o7T8z6UvUYuiC",
+      "present": true
+    },
+    {
+      "id": "infanface_r90jt",
+      "nom": "hrnet-r90jt.pth (InfAnFace, modele infantile)",
+      "chemin": "third_party/weights/hrnet-r90jt.pth",
+      "url": "https://drive.google.com/uc?id=1hWW6rd5wmUAhXekmDh9ds0p8tvh-rPsv",
+      "date_utc": "2026-01-09T14:41:52+00:00",
+      "taille_octets": 39131264,
+      "sha256": "d35fd8d6f9129524d08c5f5e9cb72efff7845d3004bd6553061a53a9fb4f498f",
+      "licence_code": "MIT (fichier `license`, © 2022 Sarah Ostadabbas)",
+      "licence_poids": "Licence non clarifiee (aucun fichier de licence pour les poids ; code sous MIT, datasets README : « non-commercial »)",
+      "remarque": "Dossier officiel : https://drive.google.com/drive/folders/1sSBXbRmYWVQ3cOF-qNN7aSWRE_L02EYh",
+      "present": true
+    },
+    {
+      "id": "infanface_hrnet_ref",
+      "nom": "hrnet.pth (HRNet de reference, 300-W, ACLab)",
+      "chemin": "third_party/weights/hrnet.pth",
+      "url": "https://drive.google.com/uc?id=1X_87ILeLKeg-IvEYb5LTB5lHataOo4jG",
+      "date_utc": "2026-01-09T14:42:03+00:00",
+      "taille_octets": 39131264,
+      "sha256": "4f5621f87ac60f6b208a5a1ecca5516141973af48d1e7889eb4ac9e1b009865f",
+      "licence_code": "MIT (fichier `license`, © 2022 Sarah Ostadabbas)",
+      "licence_poids": "Licence non clarifiee (aucun fichier de licence pour les poids ; code sous MIT, datasets README : « non-commercial »)",
+      "remarque": "Dossier officiel : https://drive.google.com/drive/folders/1sSBXbRmYWVQ3cOF-qNN7aSWRE_L02EYh",
+      "present": true
+    }
+  ],
+  "depots": [
+    {
+      "nom": "air-400",
+      "url": "https://github.com/michaelwwan/air-400",
+      "commit": "eacd771cbb1acdd2091ab4c7610582f421a899fa",
+      "licence": "MIT (fichier LICENSE)"
+    },
+    {
+      "nom": "Infant-Pose-Estimation",
+      "url": "https://github.com/ostadabbas/Infant-Pose-Estimation",
+      "commit": "a76b4f418107b8d3548d9779e94702e2508fbef1",
+      "licence": "Licence non clarifiee (aucun fichier LICENSE ; README : « non-commercial only »)"
+    },
+    {
+      "nom": "Infant-Posture-Estimation",
+      "url": "https://github.com/ostadabbas/Infant-Posture-Estimation",
+      "commit": "1bd704333a4a0b2f10dd1eec10658a69778d7d8e",
+      "licence": "Licence non clarifiee (aucun fichier LICENSE ; README : « non-commercial only »)"
+    },
+    {
+      "nom": "Infant-Facial-Landmark",
+      "url": "https://github.com/ostadabbas/Infant-Facial-Landmark-Detection-and-Tracking",
+      "commit": "329abb24a858e3591d2b63f3bc0f3f5f41ac0b56",
+      "licence": "MIT (fichier license)"
+    }
+  ],
+  "datasets": [
+    {
+      "nom": "SyRIP",
+      "url": "https://coe.northeastern.edu/Research/AClab/SyRIP/",
+      "licence": "Licence non clarifiee (README : non-commercial only, condition ACLab)"
+    },
+    {
+      "nom": "InfAnFace",
+      "url": "https://coe.northeastern.edu/Research/AClab/InfAnFace/InfAnFace.zip",
+      "licence": "Licence non clarifiee (README : non-commercial only, condition ACLab)"
+    }
+  ],
+  "ultralytics": "AGPL-3.0 (v8.4.220)"
+}

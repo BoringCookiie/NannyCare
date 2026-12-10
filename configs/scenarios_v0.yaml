@@ -1,0 +1,139 @@
+# Scenario de simulation v0 (NANNYCARE) — seed fixe, chronologie de segments reels + synthetiques
+#
+# AVERTISSEMENT PROTOCOLE :
+# - Tout ce qui est simule est explicitement etiquete `synthetique`.
+# - Chaque segment synthetique est encadre par des segments reels AIR « normal » (45 s) afin d'eviter
+#   tout debordement de fenetre glissante (10 s) entre deux evenements injectes consecutifs.
+# - Les segments synthetiques (SyRIP validate100 Prone fixe + bruit ; InfAnFace Test + occlusion
+#   synthetique nez+bouche ; noir pour SIGNAL_PERDU) montrent l'INTEGRATION de bout en bout,
+#   PAS la qualite reelle de detection en conditions cliniques.
+# - Les occlusions synthetiques « visage couvert » utilisent le MEME procede que la calibration
+#   de la regle : le resultat est circulaire.
+# - Aucune frame de bebe n'est sauvegardee dans les sorties (uniquement chiffres et horodatages).
+
+scenario_id: "nuit_simulee_v0_synthetique"
+seed: 42
+sample_hz: 1.0
+resp_fps: 4.0
+resp_window_sec: 30.0
+resp_stride_sec: 5.0
+noise_sigma: 2.0
+
+segments:
+  - id: "seg_01_normal_air125_s05"
+    kind: "normal_air_reel"
+    nature: "reel"
+    video_path: "data/air_raw/AIR_125/S05/001.mp4"
+    duration_sec: 45.0
+    injected_event: null
+
+  - id: "seg_02_ventre_synthetique_1"
+    kind: "ventre_syrip_synthetique"
+    nature: "synthetique"
+    source_index: 0
+    duration_sec: 30.0
+    injected_event:
+      cause: "posture_ventre"
+      expected_levels: ["ATTENTION", "URGENT"]
+
+  - id: "seg_03_normal_air400_s01"
+    kind: "normal_air_reel"
+    nature: "reel"
+    video_path: "data/air_raw/AIR_400/S01/1.mp4"
+    duration_sec: 45.0
+    injected_event: null
+
+  - id: "seg_04_visage_couvert_synthetique_1"
+    kind: "visage_couvert_infanface_synthetique"
+    nature: "synthetique"
+    source_index: 0
+    duration_sec: 25.0
+    injected_event:
+      cause: "visage_couvert"
+      expected_levels: ["URGENT"]
+
+  - id: "seg_05_normal_air125_s02"
+    kind: "normal_air_reel"
+    nature: "reel"
+    video_path: "data/air_raw/AIR_125/S02/001.mp4"
+    duration_sec: 45.0
+    injected_event: null
+
+  - id: "seg_06_signal_perdu_synthetique"
+    kind: "signal_perdu_synthetique"
+    nature: "synthetique"
+    duration_sec: 75.0
+    injected_event:
+      cause: "perte_signal_posture_et_visage"
+      expected_levels: ["SIGNAL_PERDU"]
+
+  - id: "seg_07_normal_air400_s05"
+    kind: "normal_air_reel"
+    nature: "reel"
+    video_path: "data/air_raw/AIR_400/S05/1.mp4"
+    duration_sec: 45.0
+    injected_event: null
+
+  - id: "seg_08_ventre_synthetique_2"
+    kind: "ventre_syrip_synthetique"
+    nature: "synthetique"
+    source_index: 1
+    duration_sec: 30.0
+    injected_event:
+      cause: "posture_ventre"
+      expected_levels: ["ATTENTION", "URGENT"]
+
+  - id: "seg_09_normal_air125_s03"
+    kind: "normal_air_reel"
+    nature: "reel"
+    video_path: "data/air_raw/AIR_125/S03/001.mp4"
+    duration_sec: 45.0
+    injected_event: null
+
+  - id: "seg_10_visage_couvert_synthetique_2"
+    kind: "visage_couvert_infanface_synthetique"
+    nature: "synthetique"
+    source_index: 1
+    duration_sec: 25.0
+    injected_event:
+      cause: "visage_couvert"
+      expected_levels: ["URGENT"]
+
+  - id: "seg_11_normal_air125_s04"
+    kind: "normal_air_reel"
+    nature: "reel"
+    video_path: "data/air_raw/AIR_125/S04/001.mp4"
+    duration_sec: 45.0
+    injected_event: null
+
+  - id: "seg_12_ventre_synthetique_3"
+    kind: "ventre_syrip_synthetique"
+    nature: "synthetique"
+    source_index: 2
+    duration_sec: 30.0
+    injected_event:
+      cause: "posture_ventre"
+      expected_levels: ["ATTENTION", "URGENT"]
+
+  - id: "seg_13_normal_air400_s03"
+    kind: "normal_air_reel"
+    nature: "reel"
+    video_path: "data/air_raw/AIR_400/S03/1.mp4"
+    duration_sec: 45.0
+    injected_event: null
+
+  - id: "seg_14_visage_couvert_synthetique_3"
+    kind: "visage_couvert_infanface_synthetique"
+    nature: "synthetique"
+    source_index: 2
+    duration_sec: 25.0
+    injected_event:
+      cause: "visage_couvert"
+      expected_levels: ["URGENT"]
+
+  - id: "seg_15_normal_air400_s02"
+    kind: "normal_air_reel"
+    nature: "reel"
+    video_path: "data/air_raw/AIR_400/S02/1.mp4"
+    duration_sec: 45.0
+    injected_event: null

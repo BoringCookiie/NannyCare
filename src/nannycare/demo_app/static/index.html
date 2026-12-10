@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NANNYCARE — Surveillance locale (démonstration)</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Barre laterale -->
+    <aside class="sidebar glass" aria-label="Navigation principale">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">NC</div>
+        <div>
+          <div class="brand-title">NANNYCARE</div>
+          <div class="brand-sub">Prototype académique</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="dashboard" type="button">
+          <span class="nav-icon" aria-hidden="true">▣</span>
+          <span>Tableau de bord</span>
+        </button>
+        <button class="nav-btn" data-view="live" type="button">
+          <span class="nav-icon" aria-hidden="true">◉</span>
+          <span>Surveillance en direct</span>
+        </button>
+        <button class="nav-btn" data-view="alerts" type="button">
+          <span class="nav-icon" aria-hidden="true">▲</span>
+          <span>Alertes</span>
+          <span id="nav-alerts-badge" class="pill-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="morning" type="button">
+          <span class="nav-icon" aria-hidden="true">☰</span>
+          <span>Rapport du matin</span>
+        </button>
+        <button class="nav-btn" data-view="models" type="button">
+          <span class="nav-icon" aria-hidden="true">❖</span>
+          <span>Modèles et licences</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="shortcuts-title">Raccourcis présentation</div>
+        <div class="shortcuts-grid">
+          <span><kbd>Espace</kbd> Lecture</span>
+          <span><kbd>F</kbd> Plein écran</span>
+          <span><kbd>R</kbd> Début</span>
+          <span><kbd>N</kbd> Chapitre +</span>
+        </div>
+        <div class="disclaimer-mini">
+          100 % local (127.0.0.1) · Pas un dispositif médical · Aucune interprétation clinique.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Zone principale -->
+    <div class="main-col">
+      <!-- En-tete global -->
+      <header class="topbar glass">
+        <div class="topbar-left">
+          <div id="global-status-pill" class="status-pill status-normal" role="status" aria-live="polite">
+            <span id="global-status-icon" class="status-icon" aria-hidden="true">●</span>
+            <span id="global-status-text">Surveillance active · Normal (aucune alerte déclenchée)</span>
+          </div>
+          <div class="replay-badge" title="Relecture synchronisée du journal hors ligne par WebSocket">
+            <span aria-hidden="true">◷</span> Simulation : relecture d'un fichier
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <button id="btn-play" class="ctrl-btn" type="button">▶ Lecture</button>
+          <button id="btn-restart" class="ctrl-btn" type="button">↺ Début</button>
+          <button id="btn-next-ch" class="ctrl-btn" type="button">⏭ Chapitre +</button>
+          <button id="btn-fullscreen" class="ctrl-btn" type="button">⛶ Plein écran</button>
+          <span id="clock-readout" class="clock-readout">00:00 / 05:00</span>
+        </div>
+      </header>
+
+      <!-- Bandeau dynamique (chapitre, simulation, coupure) -->
+      <div class="subbar glass">
+        <div class="subbar-item">
+          <span class="subbar-label">Chapitre :</span>
+          <strong id="active-chapter-label">Chargement…</strong>
+        </div>
+        <div class="subbar-badges">
+          <label class="variant-picker" for="variant-select">
+            <select id="variant-select" class="variant-select" aria-label="Variante d'entrée du modèle de pose">
+              <option value="full">Pose : image entière (évaluée)</option>
+              <option value="roi" disabled>ROI berceau (caméra fixe, non évaluée sur SyRIP)</option>
+            </select>
+          </label>
+          <span id="badge-simule" class="tag-badge tag-simule hidden">■ SIMULÉ</span>
+          <span id="badge-cut" class="tag-badge tag-cut hidden">‖ COUPURE AIR (mémoire respiration remise à zéro)</span>
+          <span id="ws-status" class="tag-badge tag-ws">WS : connexion…</span>
+        </div>
+      </div>
+
+      <!-- Lecteur video partage (deplace visuellement entre Tableau de bord et Surveillance en direct via CSS) -->
+      <main id="main-content" class="main-content">
+        <!-- Vue Tableau de bord + Surveillance en direct partagent la meme instance video pour ne jamais perdre l'horloge -->
+        <section id="view-monitor-wrapper" class="view-section active mode-dashboard">
+          <!-- Carte Video + Superposition Canvas -->
+          <article class="card glass video-card">
+            <div class="card-head">
+              <h2>Surveillance en direct — <span class="muted">simulation : relecture d'un fichier</span></h2>
+              <div class="overlay-toggles">
+                <label class="toggle-lbl"><input id="chk-pose" type="checkbox" checked> Squelette (5 Hz)</label>
+                <label class="toggle-lbl"><input id="chk-reliable-only" type="checkbox" checked> Points fiables seulement (≥ 0,30)</label>
+                <label class="toggle-lbl"><input id="chk-face" type="checkbox" checked> 68 repères visage</label>
+              </div>
+            </div>
+
+            <div id="video-stage" class="video-stage">
+              <video id="demo-video" src="/api/video" preload="auto" muted playsinline></video>
+              <canvas id="overlay-canvas"></canvas>
+              <div id="stage-alert-banner" class="stage-alert hidden"></div>
+              <div id="stage-variant-badge" class="stage-variant">Pose : image entière (évaluée)</div>
+              <div id="stage-sim-watermark" class="stage-watermark hidden">■ SIMULÉ</div>
+              <div id="stage-cut-banner" class="stage-cut hidden">‖ COUPURE AIR</div>
+            </div>
+            <div class="video-caption">Squelette = sortie brute du modèle, des erreurs sont possibles.</div>
+
+            <!-- Frise des chapitres et coupures -->
+            <div class="timeline-wrap">
+              <input id="seek-bar" class="seek-bar" type="range" min="0" max="300" step="0.1" value="0" aria-label="Position temporelle de la vidéo">
+              <div id="timeline-markers" class="timeline-markers" aria-hidden="true"></div>
+            </div>
+            <div id="chapter-chips" class="chapter-chips"></div>
+          </article>
+
+          <!-- Grille des 6 cartes strictement alimentees par les modeles -->
+          <div id="cards-grid" class="cards-grid">
+            <!-- Carte 1 : Posture -->
+            <article class="card glass" id="card-posture">
+              <div class="card-head">
+                <h3>Posture (2D)</h3>
+                <span id="posture-valid-badge" class="mini-badge badge-muted">⊘ Non détecté</span>
+              </div>
+              <div class="metric-row">
+                <div id="posture-class" class="metric-big">—</div>
+                <div class="metric-sub">Confiance : <strong id="posture-conf">—</strong></div>
+              </div>
+              <div class="metric-sub">Pose : confiance <strong id="posture-pose-conf">—</strong></div>
+              <div class="history-label">Historique récent (jusqu'à 2 min) :</div>
+              <div id="posture-history-bar" class="posture-history-bar" aria-label="Historique des classes de posture"></div>
+              <div class="posture-legend">
+                <span><i class="swatch sw-dos"></i>Dos</span>
+                <span><i class="swatch sw-ventre"></i>Ventre</span>
+                <span><i class="swatch sw-autre"></i>Assis/Debout</span>
+                <span><i class="swatch sw-inconnue"></i>Invalide</span>
+              </div>
+              <p class="card-note">Classe « côté » non disponible dans <code>kpts_ckpt.pth</code>.</p>
+            </article>
+
+            <!-- Carte 2 : Respiration -->
+            <article class="card glass" id="card-respiration">
+              <div class="card-head">
+                <h3>Respiration</h3>
+                <span id="resp-status-badge" class="mini-badge badge-muted">◷ En attente</span>
+              </div>
+              <div class="metric-row">
+                <div id="resp-rate" class="metric-big">En attente : 30 s d'historique</div>
+                <div class="metric-sub">Confiance : <strong id="resp-conf">—</strong></div>
+              </div>
+              <canvas id="resp-chart" class="resp-chart" width="520" height="120" aria-label="Courbe du signal de mouvement 4 Hz et référence HDF5"></canvas>
+              <div class="chart-legend">
+                <span><i class="swatch sw-motion"></i>Signal mouvement filtré (4 Hz)</span>
+                <span><i class="swatch sw-ref"></i>Référence HDF5 (1 Hz, réel uniquement)</span>
+              </div>
+              <p class="card-note">Signal secondaire, ne déclenche pas d'alerte seul ; méthode classique non apprise (<code>old_band_fb_smooth3</code>).</p>
+            </article>
+
+            <!-- Carte 3 : Visage -->
+            <article class="card glass" id="card-visage">
+              <div class="card-head">
+                <h3>Visage (68 repères)</h3>
+                <span id="face-valid-badge" class="mini-badge badge-muted">⊘ Non détecté</span>
+              </div>
+              <div class="metric-row">
+                <div id="face-state" class="metric-big">—</div>
+                <div class="metric-sub">Confiance : <strong id="face-conf">—</strong></div>
+              </div>
+              <div class="exp-box">
+                <div class="exp-title">Indicateurs géométriques expérimentaux (68 repères)</div>
+                <div class="exp-metrics">
+                  <div>Ouverture bouche : <strong id="face-mouth-exp">—</strong></div>
+                  <div>Ouverture yeux : <strong id="face-eye-exp">—</strong></div>
+                </div>
+                <div class="exp-warn">Non validés sur nourrissons, pas une analyse d'expressions (aucun modèle d'expressions faciales).</div>
+              </div>
+            </article>
+
+            <!-- Carte 4 : Anomalies (alerts_v0) -->
+            <article class="card glass" id="card-anomalies">
+              <div class="card-head">
+                <h3>Anomalies (<code>alerts_v0</code>)</h3>
+                <span id="anomalies-count-badge" class="mini-badge badge-normal">● 0 alerte</span>
+              </div>
+              <div id="anomalies-feed" class="anomalies-feed">
+                <div class="empty-msg">Aucune alerte déclenchée jusqu'ici.</div>
+              </div>
+              <div id="missed-injections-box" class="missed-box hidden"></div>
+            </article>
+
+            <!-- Carte 5 : Latence de traitement -->
+            <article class="card glass" id="card-latency">
+              <div class="card-head">
+                <h3>Latence de traitement</h3>
+                <span id="latency-device-badge" class="mini-badge badge-muted">GPU/CPU dev</span>
+              </div>
+              <div class="metric-row">
+                <div id="lat-f2d" class="metric-big">—</div>
+                <div class="metric-sub">p95 : <strong id="lat-f2d-p95">—</strong></div>
+              </div>
+              <div class="lat-grid">
+                <div>Pose : <strong id="lat-pose">—</strong></div>
+                <div>Posture : <strong id="lat-posture">—</strong></div>
+                <div>Visage : <strong id="lat-face">—</strong></div>
+                <div>Fenêtre resp. : <strong id="lat-resp">—</strong></div>
+              </div>
+              <p class="card-note">Machine de développement, non mesuré sur cible embarquée.</p>
+            </article>
+
+            <!-- Carte 6 : Contexte & limites -->
+            <article class="card glass" id="card-context">
+              <div class="card-head">
+                <h3>Contexte et validité</h3>
+                <span class="mini-badge badge-muted">Hors ligne</span>
+              </div>
+              <div id="ctx-title" class="ctx-title">—</div>
+              <p id="ctx-selection-note" class="card-note"></p>
+              <p class="card-note">Injection « visage couvert » : résultat circulaire avec la calibration de la règle ; non validé sur données réelles.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Vue Alertes detaillee -->
+        <section id="view-alerts" class="view-section">
+          <article class="card glass full-card">
+            <div class="card-head">
+              <h2>Journal complet des alertes (<code>alerts_v0</code>) et injections</h2>
+              <span class="mini-badge badge-muted">Recalcul exact sur records 1 Hz</span>
+            </div>
+            <h3>Conditions injectées (étiquetées <code>SIMULÉ</code>)</h3>
+            <div class="table-wrap">
+              <table class="data-table" id="table-injected">
+                <thead>
+                  <tr>
+                    <th>Segment</th>
+                    <th>Condition</th>
+                    <th>Fenêtre</th>
+                    <th>Statut</th>
+                    <th>Délai 1re alerte</th>
+                    <th>Délai URGENT</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <h3 class="mt-24">Événements déclenchés (<code>alerts_v0</code>)</h3>
+            <div class="table-wrap">
+              <table class="data-table" id="table-events">
+                <thead>
+                  <tr>
+                    <th>Heure</th>
+                    <th>Niveau</th>
+                    <th>Cause(s)</th>
+                    <th>Origine</th>
+                    <th>Délai depuis injection</th>
+                    <th>Durée</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- Vue Rapport du matin -->
+        <section id="view-morning" class="view-section">
+          <article class="card glass full-card">
+            <div class="card-head">
+              <h2>Rapport du matin (généré localement depuis le journal, zéro image)</h2>
+              <a id="btn-download-morning" class="ctrl-btn btn-link" href="/api/morning-report?download=1" download="rapport_matinal_nannycare.md">⬇ Exporter Markdown local</a>
+            </div>
+            <pre id="morning-report-pre" class="markdown-pre">Chargement du rapport matinal…</pre>
+          </article>
+        </section>
+
+        <!-- Vue Modeles et licences -->
+        <section id="view-models" class="view-section">
+          <article class="card glass full-card">
+            <div class="card-head">
+              <h2>Modèles actifs, licences, SHA-256 et points juridiques</h2>
+              <span class="mini-badge badge-normal">● Aucun composant AGPL actif</span>
+            </div>
+
+            <div id="legal-notices-list" class="legal-box"></div>
+
+            <h3>Chaîne par défaut active</h3>
+            <div class="table-wrap">
+              <table class="data-table" id="table-models-active">
+                <thead>
+                  <tr>
+                    <th>Composant</th>
+                    <th>Licence code / poids</th>
+                    <th>SHA-256</th>
+                    <th>Jeu d'entraînement</th>
+                    <th>Démo dans le jeu ?</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <h3 class="mt-24">Composants tiers désactivés / hors chemin par défaut</h3>
+            <div class="table-wrap">
+              <table class="data-table" id="table-models-disabled">
+                <thead>
+                  <tr>
+                    <th>Composant</th>
+                    <th>Licence</th>
+                    <th>Présent sur disque</th>
+                    <th>Remarque</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

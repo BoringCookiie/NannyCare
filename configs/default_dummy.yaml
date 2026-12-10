@@ -1,0 +1,85 @@
+# Configuration reproductible - donnees FACTICES (AIR-400 indisponible).
+seed: 42
+
+paths:
+  raw_dir: data/dummy_raw
+  processed_dir: data/processed
+  artifacts_dir: artifacts
+  reports_dir: reports
+  contract: configs/interface_contract_v0.yaml
+
+dataset:
+  name: AIR-400-dummy
+  layout:                       # arborescence : raw_dir/<sujet>/<enregistrement>/<fichiers>
+    subject_glob: "SUBJ_*"
+    recording_glob: "rec_*"
+    files: {rgb: rgb.mp4, ir: ir.mp4, hdf5: resp.h5, mask: mask.npy, annotations: annotations.json}
+  hdf5:                         # noms de cles PARAMETRABLES (reels inconnus pour AIR-400)
+    signal_key: resp/signal
+    timestamps_key: resp/timestamps   # null -> reconstruits depuis la frequence d'echantillonnage
+    sampling_rate_attr: fs_hz         # attribut HDF5 (sur le dataset signal) ; null -> default_fs_hz
+    default_fs_hz: null
+  annotations:                  # definition des etiquettes de mouvement : placeholder
+    segments_key: abnormal_motion_segments
+    start_key: start_sec
+    end_key: end_sec
+  mask:
+    format: npy                 # npy | png
+    mode: multiply              # multiply | crop_bbox  (repli full_frame si masque absent/vide)
+    crop_margin_px: 4
+  alignment:
+    video_offset_sec: 0.0
+    resp_offset_sec: 0.0
+    resp_bandpass_hz: [0.15, 1.8]   # null pour desactiver
+
+dummy:                          # parametres du generateur factice (indices 0-based)
+  num_subjects: 18
+  recordings_per_subject: 2
+  duration_sec: 6.0
+  video_fps: 8.0
+  resolution: [96, 96]
+  resp_fs_hz: 50.0
+  resp_bpm_range: [30, 58]
+  nan_recordings: [[1, 0], [7, 1]]
+  pause_recordings: [[2, 1], [5, 0], [9, 1], [14, 0]]
+  missing_mask_recordings: [[3, 0], [11, 1]]
+
+cleaning:
+  max_nan_ratio: 0.10
+  min_signal_std: 1.0e-6
+
+preprocessing:
+  resp_bpm_range: [12, 90]
+  resp_ref_method: peaks_ibi     # reference par pics/IBI (la FFT 4 s a une resolution de 15 resp/min)
+  resp_ref_context_sec: 6.0      # clips factices de 6 s
+  max_pause_sec: 2.5
+  activity_rel_threshold: 0.25  # activite = std fenetre >= 0.25 * mediane des std de l'enregistrement
+  motion_descriptor_size: 64
+
+splits:                         # separation PAR NOURRISSON
+  train: 12
+  val: 3
+  test: 3
+  ratios: null                  # utilise si train/val/test sont null
+
+model:
+  hidden_size: 128
+  num_layers: 1
+  dropout: 0.1
+  bidirectional: false
+  pretrained: false             # true pour le vrai fine-tuning (poids ImageNet, necessite telechargement)
+  freeze_backbone: false
+
+training:
+  device: cpu                   # cpu | cuda | auto
+  epochs: 3
+  batch_size: 8
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  grad_clip: 1.0
+  num_workers: 0
+  loss_weights: {motion: 1.0, dynamics: 1.0, rate: 1.0, activity: 1.0, wave: 1.0}
+
+evaluation:
+  motion_threshold: 0.5
+  latency: {warmup: 3, runs: 20}

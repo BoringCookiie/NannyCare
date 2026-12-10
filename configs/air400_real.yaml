@@ -1,0 +1,70 @@
+# Configuration pour les VRAIS datasets AIR-125 + AIR-400 (extraits avec scripts/extract_air_datasets.py).
+# Parametres OBSERVES lors de l'audit des archives (voir docs/interface_contract_v0.md) :
+#  - 1 MP4 (1080x1920) par enregistrement, IR 10 fps (AIR-400, sauf S07 RGB 15 fps) ;
+#  - HDF5 : cle `respiration` ; AIR-400 : 600 echantillons / 60 s -> 10 Hz (DEDUIT, non documente) ;
+#    AIR-125 : nb d'echantillons == nb de frames -> fs = duree video (DEDUIT) ;
+#  - AUCUN masque ROI, AUCUNE etiquette de mouvement anormal (TBD).
+seed: 42
+
+paths:
+  raw_dir: data/air_raw
+  processed_dir: data/processed_air
+  artifacts_dir: artifacts_air
+  reports_dir: reports_air
+  contract: configs/interface_contract_v0.yaml
+
+dataset:
+  name: AIR-125+AIR-400
+  layout:
+    mode: air_real
+    ignore_dirs: [original_videos, split_videos, vis_output]
+    max_recordings_per_subject: null
+    # VERROU REACTIVE : tous les groupes sont marques AMBIGU tant que l'identite reelle des nourrissons
+    # n'est pas confirmee par les auteurs ou par verification visuelle (voir docs/sujets_et_perimetre.md).
+    require_validated_subject_mapping: true
+    subject_mapping_validated: false
+    subject_alias_map:
+      AIR125_S01: GRP_JAN16
+      AIR400_S01: GRP_JAN16
+      AIR125_S02: GRP_AIR125_S02
+      AIR125_S03: GRP_APR08
+      AIR400_S02: GRP_APR08
+      AIR125_S04: GRP_S09_APR18
+      AIR400_S03: GRP_S09_APR18
+      AIR400_S04: GRP_S09_APR18
+      AIR125_S05: GRP_AIR125_S05
+      AIR400_S05: GRP_S013_JUN
+      AIR400_S06: GRP_S013_JUN
+      AIR400_S07: GRP_S013_JUN
+      AIR400_S08: GRP_S013_JUN
+      AIR400_S09: GRP_S013_JUN
+      AIR400_S10: GRP_S013_JUN
+    sources:
+      - {prefix: AIR125, path: data/air_raw/AIR_125, hdf5_subdir: "", hdf5_fs_hz: null}
+      - {prefix: AIR400, path: data/air_raw/AIR_400, hdf5_subdir: out, hdf5_fs_hz: 10.0}
+  hdf5:
+    signal_key: respiration
+    timestamps_key: null
+    sampling_rate_attr: null
+    default_fs_hz: null
+  annotations: {segments_key: TBD_AIR400, start_key: start_sec, end_key: end_sec}
+  mask: {format: npy, mode: multiply, crop_margin_px: 4}
+  alignment: {video_offset_sec: 0.0, resp_offset_sec: 0.0, resp_bandpass_hz: [0.15, 1.8]}
+
+dummy: {}
+
+cleaning: {max_nan_ratio: 0.10, min_signal_std: 1.0e-6}
+preprocessing: {resp_bpm_range: [10, 90], resp_ref_method: peaks_ibi, resp_ref_context_sec: 12.0, max_pause_sec: 6.0, activity_rel_threshold: 0.25, motion_descriptor_size: 64, max_duration_sec: null}
+splits: {train: null, val: null, test: null, ratios: {val: 0.2, test: 0.2}}
+
+model: {hidden_size: 128, num_layers: 1, dropout: 0.1, bidirectional: false, pretrained: true, freeze_backbone: false}
+training:
+  device: auto
+  epochs: 20
+  batch_size: 16
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  grad_clip: 1.0
+  num_workers: 0
+  loss_weights: {motion: 1.0, dynamics: 1.0, rate: 1.0, activity: 1.0, wave: 1.0}
+evaluation: {motion_threshold: 0.5, latency: {warmup: 5, runs: 50}}

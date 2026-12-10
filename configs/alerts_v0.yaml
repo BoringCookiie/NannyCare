@@ -1,0 +1,55 @@
+# Configuration versionnee du module d'alerte minimale v0 (NANNYCARE)
+#
+# AVERTISSEMENT PROTOCOLE :
+# - Ces seuils et fenetres sont des CHOIX DE CONCEPTION ARBITRAIRES (non optimises sur donnees
+#   et non valides cliniquement), a valider avec l'equipe et l'encadrant.
+# - `alerts_v0` est une version minimale compatible avec le futur module de fusion complet
+#   de l'equipe (qui reste responsable de la fusion multi-poles definitive).
+# - La classe « cote » n'existe pas dans kpts_ckpt.pth : aucune deduction (ni risque ni securite)
+#   ne doit etre faite a partir de son absence.
+# - Aucun modele d'expressions faciales n'est utilise ni revendique.
+# - La respiration est un signal secondaire (30 s d'historique requis) qui ne declenche JAMAIS seule.
+# - Perte de signal : « rien detecte » ne signifie pas « tout va bien ».
+
+version: "0.1.0"
+status: "ARBITRARY_DESIGN_DEFAULTS_NOT_CLINICAL"
+
+states:
+  - NORMAL
+  - ATTENTION
+  - URGENT
+  - SIGNAL_PERDU
+
+# Pas nominal utilise pour ponderer un echantillon isole (1 Hz par defaut dans pipeline_v1)
+sampling:
+  nominal_dt_sec: 1.0
+  max_dt_sec: 2.0
+
+# Regle 1 : posture sur le ventre
+prone_rule:
+  target_class: "ventre"
+  min_confidence: 0.70
+  window_sec: 10.0
+  min_positive_sec: 8.0
+  attention_level: "ATTENTION"
+  urgent_persistence_sec: 20.0
+  urgent_level: "URGENT"
+  cause_code: "posture_ventre"
+
+# Regle 2 : visage couvert (valide sur occlusions synthetiques uniquement, non valide sur donnees reelles)
+covered_face_rule:
+  window_sec: 10.0
+  min_positive_sec: 8.0
+  level: "URGENT"
+  cause_code: "visage_couvert"
+
+# Regle 3 : respiration (informative uniquement quand une autre alerte est active)
+respiration_rule:
+  can_trigger_alone: false
+  attach_when_valid_and_alert_active: true
+
+# Regle 4 : perte de signal technique (posture ET visage invalides simultanement)
+signal_lost_rule:
+  min_duration_sec: 60.0
+  level: "SIGNAL_PERDU"
+  cause_code: "perte_signal_posture_et_visage"

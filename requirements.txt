@@ -1,0 +1,18 @@
+# Dependances epinglees (environnement valide Windows / Python 3.11.9)
+numpy==2.4.4
+scipy==1.15.3
+pandas==2.3.3
+h5py==3.16.0
+PyYAML==6.0.3
+Pillow==12.1.1
+av==18.1.0
+opencv-python==5.1.0.95
+torch==2.5.1+cu121
+torchvision==0.20.1+cu121
+# Application web locale (127.0.0.1 uniquement, zero CDN)
+# Note : starlette==1.7.0 est utilise directement avec uvicorn (fastapi==0.110.0 etant incompatible avec starlette>=1.0)
+starlette==1.7.0
+uvicorn==0.53.0
+websockets==16.0
+httpx==0.28.1
+pytest==9.1.1
